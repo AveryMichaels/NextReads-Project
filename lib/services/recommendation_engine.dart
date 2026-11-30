@@ -173,11 +173,11 @@ class RecommendationEngine {
   static List<BookRecommendation> recommend({
     required QuizAnswers answers,
     // User's TBR list of books to recommend from if they selected "from my list" in the quiz
-    required List<Book> TBRList,
+    required List<Book> tbrList,
     // List of books to recommend from if they selected "discover new" in the quiz
     required List<Book> discoveryList,
     // IDs of every book saved in user's library
-    required Set<String> allSavedBooksIDs,
+    required Set<String> allSavedBookIds,
     int limit = 5,
   }) {
     if (limit <= 0) {
@@ -187,12 +187,12 @@ class RecommendationEngine {
     // Determine which books are eligible for recommendation
     final candidates = _getCandidates(
       answers: answers,
-      TBRList: TBRList,
+      tbrList: tbrList,
       discoveryList: discoveryList,
-      allSavedBooksIDs: allSavedBooksIDs,
+      allSavedBookIds: allSavedBookIds,
     );
 
-    // Score each canidate
+    // Score each candidate
     final recommendations = candidates.map((book) {
       return _scoreBook(book, answers);
     }).toList();
@@ -213,19 +213,19 @@ class RecommendationEngine {
   // Candidate selection logic
   static List<Book> _getCandidates({
     required QuizAnswers answers,
-    required List<Book> TBRList,
+    required List<Book> tbrList,
     required List<Book> discoveryList,
-    required Set<String> allSavedBooksIDs,
+    required Set<String> allSavedBookIds,
   }) {
     late List<Book> candidates;
 
     switch (answers.source) {
       case QuizSource.fromMyList:
-        candidates = TBRList;
+        candidates = tbrList;
         break;
       case QuizSource.discoverNew:
         candidates = discoveryList.where((book) {
-          return !allSavedBooksIDs.contains(book.id);
+          return !allSavedBookIds.contains(book.id);
         }).toList();
         break;
     }

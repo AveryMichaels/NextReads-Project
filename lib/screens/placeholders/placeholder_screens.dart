@@ -32,8 +32,7 @@ class _Placeholder extends StatelessWidget {
             children: [
               ...children,
               const SizedBox(height: 16),
-              Text('Placeholder: $owner',
-                  style: theme.textTheme.titleMedium),
+              Text('Placeholder: $owner', style: theme.textTheme.titleMedium),
             ],
           ),
         ),
@@ -42,42 +41,82 @@ class _Placeholder extends StatelessWidget {
   }
 }
 
-// BOOK INFO PLACEHOLDER (TODO: REPLACE WITH REAL SCREEN)
+// BOOK INFO PLACEHOLDER
 class BookInfoPlaceholder extends StatelessWidget {
   final Book book;
   const BookInfoPlaceholder({super.key, required this.book});
 
   @override
   Widget build(BuildContext context) => _Placeholder(
-        title: book.title,
-        owner: 'Book Info page',
-        children: [
-          BookCover(book: book, width: 120),
-          const SizedBox(height: 12),
-          Text(book.title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge),
-          Text(book.authorText),
-        ],
-      );
-}
-
-// QUIZ PLACEHOLDER (TODO: REPLACE WITH REAL SCREEN)
-class QuizPlaceholder extends StatelessWidget {
-  const QuizPlaceholder({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      const _Placeholder(title: 'Find my next read', owner: 'Quiz');
+    title: book.title,
+    owner: 'Book Info page',
+    children: [
+      BookCover(book: book, width: 120),
+      const SizedBox(height: 12),
+      Text(
+        book.title,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      Text(book.authorText),
+    ],
+  );
 }
 
 class ProfilePlaceholder extends StatelessWidget {
   const ProfilePlaceholder({super.key});
+
   @override
-  Widget build(BuildContext context) =>
-      const _Placeholder(title: 'Profile', owner: 'Profile screen');
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.construction_outlined,
+                  size: 44,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Under construction',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'We’re putting the finishing touches on your profile. '
+                'Check back soon!',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-// LOGIN/REGISTRATION PLACEHOLDER (TODO: REPLACE WITH REAL SCREEN)
+// LOGIN/REGISTRATION PLACEHOLDER
 // Temporary login functionality so the dashboard can be tested before the real login screen
 // exists. Uses anonymous sign in, replace with email/password or Google sign in later.
 class LoginPlaceholder extends StatefulWidget {
@@ -106,20 +145,22 @@ class _LoginPlaceholderState extends State<LoginPlaceholder> {
 
   @override
   Widget build(BuildContext context) => _Placeholder(
-        title: 'NextReads',
-        owner: 'Login / Registration',
-        children: [
-          FilledButton.icon(
-            onPressed: _busy ? null : _signIn,
-            icon: const Icon(Icons.login),
-            label: Text(_busy ? 'Signing in…' : 'Temp Sign in'),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-        ],
-      );
+    title: 'NextReads',
+    owner: 'Login / Registration',
+    children: [
+      FilledButton.icon(
+        onPressed: _busy ? null : _signIn,
+        icon: const Icon(Icons.login),
+        label: Text(_busy ? 'Signing in…' : 'Temp Sign in'),
+      ),
+      if (_error != null) ...[
+        const SizedBox(height: 12),
+        Text(
+          _error!,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ],
+    ],
+  );
 }
