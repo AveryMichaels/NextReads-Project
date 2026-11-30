@@ -13,8 +13,8 @@ import '../models/shelf_entry.dart';
 // directly, so the data shape stays consistent across the screens.
 class LibraryService {
   LibraryService({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _db = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _db = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   static final LibraryService instance = LibraryService();
 
@@ -31,7 +31,6 @@ class LibraryService {
 
   CollectionReference<Map<String, dynamic>> get _library =>
       _db.collection('users').doc(_uid).collection('library');
-
 
   // Every book in the user's library, most recently updated first.
   Stream<List<ShelfEntry>> watchLibrary() =>
@@ -62,17 +61,23 @@ class LibraryService {
     await ref.set({
       ...book.toMap(),
       'status': status.value,
-      'currentPage': 0,
+      if (status == ShelfStatus.read)
+        'currentPage': book.pageCount // If the book is marked as read, set currentPage to total pages
+      else
+        'currentPage': 0,
       'totalPages': book.pageCount,
       'rating': null,
       'review': null,
       'addedAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
-      'startedAt': status == ShelfStatus.currentlyReading
-          ? FieldValue.serverTimestamp()
-          : null,
-      'finishedAt':
-          status == ShelfStatus.read ? FieldValue.serverTimestamp() : null,
+      // 'startedAt': status == ShelfStatus.currentlyReading
+      //     ? FieldValue.serverTimestamp()
+      //     : null,
+      // 'finishedAt': status == ShelfStatus.read
+      //     ? FieldValue.serverTimestamp()
+      //     : null,
+      'startedAt': null, // Optional fields, can be set late by the user.
+      'finishedAt': null,
     });
   }
 
@@ -90,8 +95,13 @@ class LibraryService {
       case ShelfStatus.read:
         data['finishedAt'] = FieldValue.serverTimestamp();
         final snap = await ref.get();
-        final total = (snap.data()?['totalPages'] as num?)?.toInt();
+        final docData = snap.data();
+        final total = (docData?['totalPages'] as num?)?.toInt();
         if (total != null) data['currentPage'] = total;
+        if (docData?['startedAt'] == null) {
+          // If book was never started, set startedAt to now
+          data['startedAt'] = FieldValue.serverTimestamp();
+        }
       case ShelfStatus.wantToRead:
         data['currentPage'] = 0;
         data['startedAt'] = null;
@@ -101,11 +111,27 @@ class LibraryService {
   }
 
   // Updates reading progress for the Book Info page.
-  Future<void> updateProgress(String bookId, int currentPage,
-      {int? totalPages}) {
+  Future<void> updateProgress(
+    String bookId,
+    int currentPage, {
+    int? totalPages,
+  }) {
     return _library.doc(bookId).update({
       'currentPage': currentPage,
       if (totalPages != null) 'totalPages': totalPages,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // Updates the optional reading dates for a saved book.
+  Future<void> updateReadingDates(
+    String bookId, {
+    DateTime? startedAt,
+    DateTime? finishedAt,
+  }) {
+    return _library.doc(bookId).update({
+      'startedAt': startedAt == null ? null : Timestamp.fromDate(startedAt),
+      'finishedAt': finishedAt == null ? null : Timestamp.fromDate(finishedAt),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
@@ -137,9 +163,9 @@ class LibraryService {
     });
   }
 
-
   static List<ShelfEntry> _sorted(
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
     final entries = docs.map(ShelfEntry.fromDoc).toList();
     entries.sort((a, b) {
       final at = a.updatedAt ?? DateTime.now();
@@ -149,5 +175,6 @@ class LibraryService {
     return entries;
   }
 
-  static Timestamp? _ts(DateTime? d) => d == null ? null : Timestamp.fromDate(d);
+  static Timestamp? _ts(DateTime? d) =>
+      d == null ? null : Timestamp.fromDate(d);
 }

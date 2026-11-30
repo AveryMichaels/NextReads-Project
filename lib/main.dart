@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_routes.dart';
 import 'firebase_options.dart';
 import 'screens/home/home_dashboard_screen.dart';
-import 'screens/placeholders/placeholder_screens.dart';
+import 'screens/login/login_screen.dart';
 import 'theme.dart';
 
 void main() async {
@@ -50,8 +50,7 @@ class AuthGate extends StatelessWidget {
               Navigator.of(context).popUntil((route) => route.isFirst);
             }
           });
-          // TODO: replace with real login screen.
-          return const LoginPlaceholder();
+          return const LoginScreen();
         }
         // Key on uid so the dashboard rebuilds its streams for a new user.
         return HomeDashboardScreen(key: ValueKey(snapshot.data!.uid));
